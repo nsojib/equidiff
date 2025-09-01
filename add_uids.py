@@ -65,7 +65,7 @@ def main(dataset_path, overwrite=False):
         # demo_info = [f"{demo_name}_{i}" for i in range(num_samples)]
         # f["data"][demo_name].create_dataset(f'obs/uid', data=demo_info)
         demo_nos=np.ones(num_samples)*int(demo_name.split("_")[1])
-        demo_indices = np.arange(num_samples).reshape(-1, 1)
+        demo_indices = np.arange(num_samples) #.reshape(-1, 1)
 
         #first remove existing datasets if they exist
         if 'obs/demo_no' in f["data"][demo_name]:
