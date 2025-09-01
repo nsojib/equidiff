@@ -1,0 +1,41 @@
+{
+    "segs_todo": "remove",
+    "dataset_path": "/home/ns1254/dataset_mimicgen/gib/kitchen82_31_0ind.hdf5",
+    "dataset_filter_key": null,
+    "config_path": null,
+    "fn_seg": null,
+    "created_at": "Sun Mar 23 02:48:56 2025",
+    "created_by": "gib_subtasks.py",
+    "data": {
+      "demo_93": [
+        [
+          0,
+          617
+        ]
+      ],
+      "demo_83": [
+        [
+          0,
+          302
+        ]
+      ],
+      "demo_95": [
+        [
+          0,
+          293
+        ]
+      ],
+      "demo_100": [
+        [
+          1076,
+          1335
+        ]
+      ],
+      "demo_102": [
+        [
+          1686,
+          1993
+        ]
+      ]
+    }
+  }

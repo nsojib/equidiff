@@ -55,6 +55,8 @@ class RobomimicReplayImageDataset(BaseImageDataset):
         print('dataset filter key: ', dataset_filter_key)
         print('----------------------------')
 
+        self.ileed=False  #this line goes to the __init__function
+
 
         if dataset_filter_key!=None:
             f = h5py.File(dataset_path, "r")
@@ -69,6 +71,7 @@ class RobomimicReplayImageDataset(BaseImageDataset):
             from_rep='axis_angle', to_rep=rotation_rep)
 
         replay_buffer = None
+        use_cache = False #TODO: for s2i
         if use_cache:
             cache_zarr_path = dataset_path + f'.{n_demo}.' + '.zarr.zip'
             cache_lock_path = cache_zarr_path + '.lock'
@@ -342,16 +345,28 @@ def _convert_robomimic_to_replay(store, shape_meta, dataset_path, abs_action, ro
             dtype=np.int64, compressor=None, overwrite=True)
 
         # save lowdim data
-        for key in tqdm(lowdim_keys + ['action'], desc="Loading lowdim data"):
+        for key in tqdm(lowdim_keys + ['action', 'marks'], desc="Loading lowdim data"):
             data_key = 'obs/' + key
             if key == 'action':
                 data_key = 'actions'
+            elif key == 'marks':
+                data_key = 'marks'
             this_data = list()
             for i in range(n_demo):
-                used_demo_name = f'demo_{i}'
-                actual_demo_name = mapping[used_demo_name] 
-                demo = demos[actual_demo_name]
-                this_data.append(demo[data_key][:].astype(np.float32))
+                demo = demos[f'demo_{i}']
+
+                if 'marks' in data_key:
+                    #---------------------------------adding marks like lowdim
+                    marks = np.array(demo[data_key][:])
+                    data_length = demo['actions'].shape[0]
+                    new_marks = np.zeros(data_length, dtype=int)
+                    valid_indices = marks[marks < data_length]
+                    new_marks[valid_indices] = 1
+                    # print('::::: marks:::: ', data_length, valid_indices.shape, new_marks.shape, marks.shape) 
+                    #---------------------------end ofadding marks like lowdim
+                    this_data.append(new_marks)  #TODO: -1,1 ?
+                else:
+                    this_data.append(demo[data_key][:].astype(np.float32))
             this_data = np.concatenate(this_data, axis=0)
             if key == 'action':
                 this_data = _convert_actions(
@@ -360,8 +375,16 @@ def _convert_robomimic_to_replay(store, shape_meta, dataset_path, abs_action, ro
                     rotation_transformer=rotation_transformer
                 )
                 assert this_data.shape == (n_steps,) + tuple(shape_meta['action']['shape'])
+            elif key == 'marks':
+                print('this_data.shape=', this_data.shape, n_steps, shape_meta['action']['shape'])
+                # assert this_data.shape == (n_steps,)+ tuple(shape_meta['action']['shape'])
             else:
                 assert this_data.shape == (n_steps,) + tuple(shape_meta['obs'][key]['shape'])
+            
+            print('------------------------')
+            print(f'adding key={key} with shape {this_data.shape}')
+            print('------------------------')
+
             _ = data_group.array(
                 name=key,
                 data=this_data,

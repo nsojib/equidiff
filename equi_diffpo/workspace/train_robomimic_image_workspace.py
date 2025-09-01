@@ -33,7 +33,7 @@ OmegaConf.register_new_resolver("eval", eval, replace=True)
 class TrainRobomimicImageWorkspace(BaseWorkspace):
     include_keys = ['global_step', 'epoch']
 
-    def __init__(self, cfg: OmegaConf, output_dir=None):
+    def __init__(self, cfg: OmegaConf, output_dir=None, segs_toremove = {}):
         super().__init__(cfg, output_dir=output_dir)
 
         # set seed
