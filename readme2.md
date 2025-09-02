@@ -70,21 +70,27 @@ python train.py --config-name=train_diffusion_unet \
 ```
 
 
-python train.py --config-name=train_diffusion_unet \
-     task_name=square_d2 \
-     dataset_path="/home/ns1254/robomimic/datasets/square/mh/image_v141_abs.hdf5" \
-     dataset_filter_key="better"
-
-python train.py --config-name=train_act_abs \
-     task_name=square_d2 \
-     dataset_path="/home/ns1254/robomimic/datasets/square/mh/image_v141_abs.hdf5" \
-     dataset_filter_key="better"
-
-
-
 ### kitchen
 python train.py --config-name=train_diffusion_unet \
      task_name=kitchen_d1 \
      dataset_path="/home/ubuntu/dataset_mimicgen/kitchen82_31_0ind_abs.hdf5" \
      dataset_filter_key="g30b20"
-     
+
+python train.py --config-name=train_diffusion_unet \
+     task_name=kitchen_d1 \
+     dataset_path="/home/carl_lab/dataset_mimicgen/kitchen82_31_0ind_abs.hdf5" \
+     dataset_filter_key="g30"
+
+
+python train.py --config-name=train_diffusion_unet \
+     task_name=kitchen_d1 \
+     dataset_path="/home/carl_lab/dataset_mimicgen/kitchen82_31_0ind_abs.hdf5" \
+     dataset_filter_key="g30b20" \
+     segments_toremove_file="/home/carl_lab/equidiff/segs/kitchen_g30b20/segs_kitchen_md10_g30b20_0ind.txt"
+
+python train.py --config-name=train_diffusion_unet \
+     task_name=kitchen_d1 \
+     dataset_path="/home/carl_lab/dataset_mimicgen/kitchen82_31_0ind_abs.hdf5" \
+     dataset_filter_key="g30b20" \
+     segments_toremove_file="/home/carl_lab/equidiff/segs/kitchen_g30b20/segs_kitchen_md10_g30b20_0ind.txt"
+

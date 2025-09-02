@@ -55,6 +55,8 @@ class RobomimicReplayImageDataset(BaseImageDataset):
         print('dataset filter key: ', dataset_filter_key)
         print('----------------------------')
 
+        self.ileed=False  #this line goes to the __init__function
+
 
         if dataset_filter_key!=None:
             f = h5py.File(dataset_path, "r")

@@ -62,25 +62,30 @@ def main(cfg: OmegaConf):
     # will use the same time.
     OmegaConf.resolve(cfg)
     cls = hydra.utils.get_class(cfg._target_)
-    
-    segments_toremove_file = cfg.segments_toremove_file
-    if segments_toremove_file is None:
-        segments_toremove_file=""
-    
-    if os.path.exists(segments_toremove_file):
-        print('using segs file: ', segments_toremove_file)
-        with open(segments_toremove_file, 'r') as f:
-            data = json.load(f) 
-        data = data['data']
-        segs_toremove=json.loads(data) 
-    else:
-        segs_toremove = {}  
-    
-    print(f"segs_toremove: {segs_toremove}") 
+    segs_toremove = {} 
+    try:
+        segments_toremove_file = cfg.segments_toremove_file
+        if segments_toremove_file is None:
+            segments_toremove_file=""
+        
+        if os.path.exists(segments_toremove_file):
+            print('using segs file: ', segments_toremove_file)
+            with open(segments_toremove_file, 'r') as f:
+                data = json.load(f) 
+            data = data['data']
+            # segs_toremove=json.loads(data) 
+            segs_toremove = data 
+        else:
+            print('No segs file found: ', segments_toremove_file)
+            segs_toremove = {}  
+        
+        print(f"segs_toremove: {segs_toremove}") 
 
-    if len(segs_toremove)>1:
-        print('Fresh loading without cache...')
-        cfg.task.dataset.use_cache = False
+        if len(segs_toremove)>1:
+            print('Fresh loading without cache...')
+            cfg.task.dataset.use_cache = False
+    except Exception as e:
+        pass 
 
     workspace: BaseWorkspace = cls(cfg, segs_toremove=segs_toremove)
     workspace.run() 
@@ -90,3 +95,18 @@ if __name__ == "__main__":
     main()
 
 # see readme2.md
+# python train.py --config-name=train_diffusion_unet \
+#      task_name=square_d2 \
+#      dataset_path="/home/carl_ma/ns/gib_square_abs_s4_70.hdf5" \
+#      dataset_filter_key="good" 
+
+
+
+# python train.py --config-name="train_bc_rnn" \
+#     task_name="square_d2" \
+#     dataset_path="/home/carl_ma/ns/gib_square_s4_70.hdf5" \
+#     training.seed=42 \
+#     training.num_epochs=401 \
+#     n_demo=70
+
+
