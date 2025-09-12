@@ -95,6 +95,15 @@ class TrainDiffusionUnetHybridWorkspace(BaseWorkspace):
                 ids.extend(range(start, end + 1))  # Include the end value
             self.remove_ids[key]=ids
 
+        self.inference_start_after = 1
+        #check if cfg contains training.inference_start_after
+        if 'training' in cfg and 'inference_start_after' in cfg.training:
+            self.inference_start_after = cfg.training.inference_start_after
+
+        print('---------**********---------')
+        print(f'inference_start_after: {self.inference_start_after}')
+        print('---------**********---------')
+
 
 
     def run(self):
@@ -304,7 +313,7 @@ class TrainDiffusionUnetHybridWorkspace(BaseWorkspace):
                 policy.eval()
 
                 # run rollout
-                if (self.epoch % cfg.training.rollout_every) == 0:
+                if self.epoch > self.inference_start_after and (self.epoch % cfg.training.rollout_every) == 0:
                     runner_log = env_runner.run(policy)
                     # log all
                     step_log.update(runner_log)
@@ -347,7 +356,7 @@ class TrainDiffusionUnetHybridWorkspace(BaseWorkspace):
                         del mse
                 
                 # checkpoint
-                if (self.epoch % cfg.training.checkpoint_every) == 0:
+                if self.epoch > self.inference_start_after and (self.epoch % cfg.training.checkpoint_every) == 0:
                     # checkpointing
                     if cfg.checkpoint.save_last_ckpt:
                         self.save_checkpoint()

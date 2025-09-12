@@ -107,3 +107,10 @@ if __name__ == "__main__":
 #     n_demo=60
 
 
+# python train.py --config-name="train_bc_rnn" \
+#     task_name="square_d2" \
+#     dataset_path="/home/ns/gib_dataset/gib_s4/abs_mi/gib_square_abs_s4_70_mi.hdf5" \
+#     training.seed=42 \
+#     training.num_epochs=401 \
+#     n_demo=70 \
+#     +training.inference_start_after=50
